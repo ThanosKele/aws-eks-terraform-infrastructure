@@ -20,17 +20,15 @@ The infrastructure is built following the **AWS Well-Architected Framework**, en
 
 ```mermaid
 graph TB
-    User((Web User)) -->|HTTP:80| IGW[Internet Gateway]
-    IGW --> ELB[AWS Elastic Load Balancer]
+    User((Web User)) -->|HTTP:80| ELB[AWS Elastic Load Balancer]
 
-    subgraph "AWS VPC (Multi-AZ)"
+    subgraph "AWS VPC (eu-central-1)"
         subgraph "AZ: eu-central-1a"
             subgraph "Public Subnet A"
                 NAT1[NAT Gateway 1]
             end
-            subgraph "Private Subnet A (Isolated)"
-                Node1[Worker Node 1<br/>t3.medium] -->|Outbound internet| NAT1
-                Node2[Worker Node 2<br/>t3.medium] -->|Outbound internet| NAT1
+            subgraph "Private Subnet A"
+                Node1[Worker Node 1<br/>t3.medium]
             end
         end
 
@@ -38,25 +36,28 @@ graph TB
             subgraph "Public Subnet B"
                 NAT2[NAT Gateway 2]
             end
-            subgraph "Private Subnet B (Isolated)"
-                Node3[Worker Node 3<br/>t3.medium] -->|Outbound internet| NAT2
+            subgraph "Private Subnet B"
+                Node2[Worker Node 2<br/>t3.medium]
+                Node3[Worker Node 3<br/>t3.medium]
             end
         end
 
-        ELB ==>|Routes Traffic| Node1
-        ELB ==>|Routes Traffic| Node2
-        ELB ==>|Routes Traffic| Node3
+        ELB ==>|Distributes Traffic| K8S_Cluster
 
-        subgraph "EKS Cluster (Kubernetes Workloads)"
-            Node1 -.-> Pod1(Nginx Pod 1)
-            Node2 -.-> Pod2(Nginx Pod 2)
+        subgraph K8S_Cluster [EKS Cluster Managed Workloads]
+            Pod1(Nginx Pod 1)
+            Pod2(Nginx Pod 2)
             
-            CM[ConfigMap: Dashboard HTML] -->|Mounted to| Pod1
-            CM -->|Mounted to| Pod2
-
-            HPA{Horizontal Pod<br/>Autoscaler} -.->|Scales based on CPU| Pod1
-            HPA -.->|Scales based on CPU| Pod2
+            HPA{HPA} -.->|Auto-scales| Pod1
+            HPA -.->|Auto-scales| Pod2
+            
+            CM[ConfigMap: Dashboard] -->|Mount| Pod1
+            CM -->|Mount| Pod2
         end
+
+        Node1 --- K8S_Cluster
+        Node2 --- K8S_Cluster
+        Node3 --- K8S_Cluster
     end
 ```
 
@@ -66,6 +67,9 @@ graph TB
 * **Cloud Provider:** Amazon Web Services (AWS)
 * **Orchestration:** Kubernetes (EKS)
 * **Application:** Nginx-based Showcase Dashboard with custom HTML/CSS injected via Kubernetes ConfigMaps.
+
+## 🌐 Live Demo
+Status: Active until March 10th. After this date, please refer to the screenshots below
 
 ## 🚀 Deployment Guide
 
