@@ -20,15 +20,17 @@ The infrastructure is built following the **AWS Well-Architected Framework**, en
 
 ```mermaid
 graph TB
-    User((Web User)) -->|HTTP:80| ELB[AWS Elastic Load Balancer]
+    User((Web User)) -->|HTTP:80| IGW
 
     subgraph "AWS VPC (eu-central-1)"
+        IGW[Internet Gateway] -->|Ingress| ELB[AWS Elastic Load Balancer]
+        
         subgraph "AZ: eu-central-1a"
             subgraph "Public Subnet A"
                 NAT1[NAT Gateway 1]
             end
             subgraph "Private Subnet A"
-                Node1[Worker Node 1<br/>t3.medium]
+                Node1[Worker Node 1<br/>t3.medium] -->|Outbound| NAT1
             end
         end
 
@@ -37,10 +39,13 @@ graph TB
                 NAT2[NAT Gateway 2]
             end
             subgraph "Private Subnet B"
-                Node2[Worker Node 2<br/>t3.medium]
-                Node3[Worker Node 3<br/>t3.medium]
+                Node2[Worker Node 2<br/>t3.medium] -->|Outbound| NAT2
+                Node3[Worker Node 3<br/>t3.medium] -->|Outbound| NAT2
             end
         end
+
+        NAT1 -.->|Egress| IGW
+        NAT2 -.->|Egress| IGW
 
         ELB ==>|Distributes Traffic| K8S_Cluster
 
@@ -69,7 +74,11 @@ graph TB
 * **Application:** Nginx-based Showcase Dashboard with custom HTML/CSS injected via Kubernetes ConfigMaps.
 
 ## 🌐 Live Demo
-Status: Active until March 10th. After this date, please refer to the screenshots below
+
+You can explore the live showcase dashboard at the following link:
+👉 **[Live EKS Showcase Dashboard](http://a7c82877566784f05838cb9f705eb2ae-1722743297.eu-central-1.elb.amazonaws.com/)**
+
+> **⚠️ Note:** This environment is part of a scheduled architectural showcase. The infrastructure is set to be decommissioned on **March 10th, 2026**. After this date, please refer to the snapshots in the section below for visual proof of the deployment.
 
 ## 🚀 Deployment Guide
 
@@ -107,11 +116,11 @@ kubectl get svc -n showcase
 ### Live Cluster Status
 ![Terminal Proof](images/terminal-proof.png)
 
-## 👨‍💻 About the Author
+## 👨‍💻 About Me
 
-This project was designed and implemented by **Athanasios Kelempekas**, a Cloud & Platform Engineer focused on building scalable, secure, and automated cloud architectures.
+I designed and implemented this project to showcase my passion for building scalable, secure, and automated cloud environments. As a Cloud Engineer, I focus on bridging the gap between infrastructure theory and hands-on, production-ready architectures.
 
-**Certifications:**
+**My Certifications:**
 * **AWS Certified Solutions Architect – Associate**
 * **AWS Certified AI Practitioner**
 * **AWS Certified Cloud Practitioner**
