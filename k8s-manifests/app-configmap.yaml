@@ -1,0 +1,73 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: thanos-web-html
+  namespace: showcase
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Thanos | Cloud Infrastructure Architect</title>
+        <style>
+            :root { --primary: #3b82f6; --accent: #10b981; --bg: #020617; --card: #1e293b; --text: #f1f5f9; }
+            body { background-color: var(--bg); color: var(--text); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 20px; display: flex; justify-content: center; }
+            .container { max-width: 800px; width: 100%; }
+            .header { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); padding: 2rem; border-radius: 1.5rem; border: 1px solid #334155; margin-bottom: 1.5rem; text-align: center; }
+            .badge-container { display: flex; justify-content: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+            .badge { background: rgba(59, 130, 246, 0.1); border: 1px solid var(--primary); color: var(--primary); padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; }
+            .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
+            .card { background: var(--card); padding: 1.5rem; border-radius: 1rem; border: 1px solid #334155; }
+            h2 { font-size: 1.1rem; color: var(--accent); margin-top: 0; text-transform: uppercase; letter-spacing: 1px; }
+            ul { list-style: none; padding: 0; margin: 0; }
+            li { padding: 8px 0; border-bottom: 1px solid #334155; font-size: 0.9rem; display: flex; justify-content: space-between; }
+            li:last-child { border: 0; }
+            .github-link { display: block; background: var(--primary); color: white; text-decoration: none; text-align: center; padding: 1rem; border-radius: 0.75rem; margin-top: 1.5rem; font-weight: bold; transition: 0.3s; }
+            .github-link:hover { opacity: 0.9; transform: translateY(-2px); }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">
+                <h1 style="margin:0; font-size: 2.2rem;">Athanasios Kelempekas</h1>
+                <p style="color: #94a3b8; margin: 10px 0;">Cloud & Platform Engineer</p>
+                <div class="badge-container">
+                    <span class="badge">AWS Solutions Architect</span>
+                    <span class="badge">AWS AI Practitioner</span>
+                    <span class="badge">AWS Cloud Practitioner</span>
+                </div>
+            </div>
+
+            <div class="grid">
+                <div class="card">
+                    <h2>Infrastructure Stack</h2>
+                    <ul>
+                        <li><span>IaC</span> <strong>Terraform</strong></li>
+                        <li><span>Orchestration</span> <strong>Amazon EKS</strong></li>
+                        <li><span>Network</span> <strong>VPC (Multi-AZ)</strong></li>
+                        <li><span>Encryption</span> <strong>AWS KMS</strong></li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h2>Live Cluster Status</h2>
+                    <ul>
+                        <li><span>Environment</span> <strong>Production-Ready</strong></li>
+                        <li><span>Nodes</span> <strong>3 x t3.medium</strong></li>
+                        <li><span>Auto-scaling</span> <strong>Enabled (HPA)</strong></li>
+                        <li><span>Load Balancer</span> <strong>AWS ELB Active</strong></li>
+                    </ul>
+                </div>
+            </div>
+
+            <a href="https://github.com/ThanosKele/aws-eks-terraform-infrastructure" class="github-link">
+                📁 Explore Source Code on GitHub
+            </a>
+            
+            <p style="text-align:center; color: #64748b; font-size: 0.8rem; margin-top: 2rem;">
+                Provisioned via Terraform | Last Update: March 2026
+            </p>
+        </div>
+    </body>
+    </html>

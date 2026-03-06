@@ -1,0 +1,16 @@
+# Local .terraform directory
+**/.terraform/*
+
+# .tfstate files 
+*.tfstate
+*.tfstate.*
+
+# Crash logs
+crash.log
+
+# Sensitive vars
+*.tfvars
+*.tfvars.json
+
+# OS files
+.DS_Store
