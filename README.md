@@ -18,47 +18,54 @@ The infrastructure is built following the **AWS Well-Architected Framework**, en
 * **Compute:** Managed Node Group consisting of **3 x t3.medium** instances, optimized for reliability and cost-efficiency.
 * **Scaling:** Integrated **Horizontal Pod Autoscaler (HPA)** that monitors CPU utilization to dynamically scale replicas based on real-time demand.
 
+```mermaid
+graph TB
+    User((Web User)) -->|HTTP:80| IGW[Internet Gateway]
+    IGW --> ELB[AWS Elastic Load Balancer]
+
+    subgraph "AWS VPC (Multi-AZ)"
+        subgraph "AZ: eu-central-1a"
+            subgraph "Public Subnet A"
+                NAT1[NAT Gateway 1]
+            end
+            subgraph "Private Subnet A (Isolated)"
+                Node1[Worker Node 1<br/>t3.medium] -->|Outbound internet| NAT1
+                Node2[Worker Node 2<br/>t3.medium] -->|Outbound internet| NAT1
+            end
+        end
+
+        subgraph "AZ: eu-central-1b"
+            subgraph "Public Subnet B"
+                NAT2[NAT Gateway 2]
+            end
+            subgraph "Private Subnet B (Isolated)"
+                Node3[Worker Node 3<br/>t3.medium] -->|Outbound internet| NAT2
+            end
+        end
+
+        ELB ==>|Routes Traffic| Node1
+        ELB ==>|Routes Traffic| Node2
+        ELB ==>|Routes Traffic| Node3
+
+        subgraph "EKS Cluster (Kubernetes Workloads)"
+            Node1 -.-> Pod1(Nginx Pod 1)
+            Node2 -.-> Pod2(Nginx Pod 2)
+            
+            CM[ConfigMap: Dashboard HTML] -->|Mounted to| Pod1
+            CM -->|Mounted to| Pod2
+
+            HPA{Horizontal Pod<br/>Autoscaler} -.->|Scales based on CPU| Pod1
+            HPA -.->|Scales based on CPU| Pod2
+        end
+    end
+```
+
 ## 🛠️ Tech Stack
 
 * **Infrastructure as Code (IaC):** Terraform
 * **Cloud Provider:** Amazon Web Services (AWS)
 * **Orchestration:** Kubernetes (EKS)
 * **Application:** Nginx-based Showcase Dashboard with custom HTML/CSS injected via Kubernetes ConfigMaps.
-
-### Architecture Diagram
-
-```mermaid
-graph TD
-    User((Web User)) -->|HTTP:80| ELB[AWS Elastic Load Balancer]
-    
-    subgraph "AWS VPC (eu-central-1)"
-        ELB
-        
-        subgraph "Private Subnets (EKS Managed Nodes)"
-            Node1[Worker Node 1<br/>t3.medium]
-            Node2[Worker Node 2<br/>t3.medium]
-            Node3[Worker Node 3<br/>t3.medium]
-        end
-        
-        ELB -->|Load Balances| Node1
-        ELB -->|Load Balances| Node2
-        ELB -->|Load Balances| Node3
-        
-        subgraph "Kubernetes Workloads"
-            Node1 --> Pod1(Nginx Pod)
-            Node2 --> Pod2(Nginx Pod)
-            Node3 --> Pod3(Nginx Pod)
-            
-            HPA{Horizontal Pod<br/>Autoscaler} -.->|Monitors CPU| Pod1
-            HPA -.->|Monitors CPU| Pod2
-            HPA -.->|Monitors CPU| Pod3
-            
-            CM[ConfigMap<br/>Dashboard HTML] -.->|Volume Mount| Pod1
-            CM -.->|Volume Mount| Pod2
-            CM -.->|Volume Mount| Pod3
-        end
-    end
-```
 
 ## 🚀 Deployment Guide
 
